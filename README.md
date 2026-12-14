@@ -1,1 +1,1 @@
-# Econometrics_FinalProject
+This is our Applied Econometrics Final Project, we find no robust evidence that H-1B workers systematically substitute for or complement non-H-1B workers. Employment results remain statistically insignificant under the full fixed-effects specification, while negative wage associations are sensitive to sample selection.
