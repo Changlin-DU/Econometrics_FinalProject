@@ -98,6 +98,9 @@ draw_table2 <- function(tbl) {
 }
 draw_table2(table2)
 
+# 06B. Occupational descriptive statistics ----
+source("scripts/occupation_descriptives.R", encoding = "UTF-8")
+
 # 07. Baseline pooled OLS ----
 # Outcomes: log non-H-1B employment and log non-H-1B average wage.
 # Explanatory variable: log H-1B employment. Cluster SEs by state.
@@ -156,6 +159,12 @@ print(fe_results[, c("Model", "Outcome", "Estimate", "Cluster_SE", "p_value")],
       row.names = FALSE, digits = 5)
 write.csv(fe_results, "output/tables/ols_fe_comparison.csv", row.names = FALSE)
 
+# 08B. Economic significance and 95% confidence intervals for Model C ----
+source("scripts/economic_significance.R", encoding = "UTF-8")
+
+# 08C. Within R-squared for the six fixed effects regressions ----
+source("scripts/within_r2.R", encoding = "UTF-8")
+
 # 09. Robustness and occupation differences ----
 # 09a. Hold model C fixed. Change the transformation first, then the sample.
 check_log1p <- function(data, label) {
@@ -207,7 +216,7 @@ occ_emp <- lm(ln_emp ~ s*o + s*t_year + o*t_year + o:ln_h1b_plus1,
 occ_wage <- lm(ln_wage ~ s*o + s*t_year + o*t_year + o:ln_h1b_plus1,
                data = occ_data, na.action = na.fail)
 
-occupation_summary <- function(fit, outcome) {
+occupation_slopes <- function(fit, outcome) {
   codes <- levels(occ_data$o)
   terms <- paste0("o", codes, ":ln_h1b_plus1")
   b <- coef(fit)[terms]
@@ -230,8 +239,8 @@ occupation_summary <- function(fit, outcome) {
                       p_value = pf(F_stat, nrow(R), G - 1, lower.tail = FALSE))
   list(slopes = slopes, joint = joint)
 }
-emp_test <- occupation_summary(occ_emp, "Employment")
-wage_test <- occupation_summary(occ_wage, "Average wage")
+emp_test <- occupation_slopes(occ_emp, "Employment")
+wage_test <- occupation_slopes(occ_wage, "Average wage")
 occupation_results <- rbind(emp_test$slopes, wage_test$slopes)
 joint_tests <- rbind(emp_test$joint, wage_test$joint)
 print(occupation_results, row.names = FALSE, digits = 5)
@@ -239,5 +248,14 @@ print(joint_tests, row.names = FALSE, digits = 5)
 write.csv(occupation_results, "output/tables/occupation_results.csv", row.names = FALSE)
 write.csv(joint_tests, "output/tables/occupation_joint_tests.csv", row.names = FALSE)
 
+# 09D. Decompose Model C variation and slope contributions by occupation ----
+source("scripts/sales_decomposition.R", encoding = "UTF-8")
+
+# 09E. Wage source sensitivity on the positive-count sample ----
+source("scripts/wage_source_sensitivity.R", encoding = "UTF-8")
+
 # 10. Export tables and figures ----
 source("scripts/export_results.R", encoding = "UTF-8")
+
+# 11. Compact report tables and figures ----
+source("scripts/report_exhibits.R", encoding = "UTF-8")

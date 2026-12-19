@@ -3,6 +3,13 @@
 local({
 readout <- function(name) read.csv(file.path("output/tables", paste0(name,".csv")))
 main <- readout("ols_fe_comparison")
+fit_stats <- readout("within_r2")
+key <- function(x) paste(x$Model,x$Outcome)
+idx <- match(key(main),key(fit_stats))
+stopifnot(nrow(fit_stats)==6, !anyDuplicated(key(fit_stats)),
+          all(is.na(idx)==(main$Model=="OLS")),
+          all(abs(fit_stats$Overall_R2[na.omit(idx)]-main$R2[!is.na(idx)])<1e-10))
+main$Within_R2 <- fit_stats$Within_R2[idx]
 zero <- readout("robustness_zeros")
 sales <- readout("robustness_sales")
 occ <- readout("occupation_results")
@@ -67,13 +74,14 @@ tabmain <- function(i){
   row(66,"ln(H-1B employment)",paste0(fmt(d$Estimate),stars(d$p_value)),2,1.13)
   row(60.8,"",paste0("(",fmt(d$Cluster_SE),")"))
   row(55,"p-value",pv(d$p_value))
-  row(47,"State × occupation FE",c("No","Yes","Yes","Yes"))
-  row(41.6,"Year FE",c("No","Yes","Absorbed","Absorbed"))
-  row(36.2,"State × year FE",c("No","No","Yes","Yes"))
-  row(30.8,"Occupation × year FE",c("No","No","No","Yes"))
-  row(24.8,"Observations",num(d$N))
-  row(19.6,"Overall R²",fmt(d$R2))
-  notes(star_note,"Each observation is a state–occupation–year cell. State × year effects absorb year effects. Overall R² includes fixed effects.")
+  row(49,"State × occupation FE",c("No","Yes","Yes","Yes"))
+  row(44.2,"Year FE",c("No","Yes","Absorbed","Absorbed"))
+  row(39.4,"State × year FE",c("No","No","Yes","Yes"))
+  row(34.6,"Occupation × year FE",c("No","No","No","Yes"))
+  row(29.4,"Observations",num(d$N))
+  row(24.6,"Overall R²",fmt(d$R2))
+  row(19.8,"Within R²",ifelse(is.na(d$Within_R2),"N/A",sprintf("%.6f",d$Within_R2)))
+  notes(star_note,"Within R² measures the share of residual log outcome variation explained by log H-1B employment after removing the fixed effects.")
 }
 tab5 <- function(){
   start("Table 5.  Sensitivity to zero counts and sales occupations",
