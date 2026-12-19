@@ -100,7 +100,7 @@ tbl <- function(h){
   notes("Slopes on log H-1B employment. SEs use 51 state clusters. Two-sided tests: * p < 0.10, ** p < 0.05, *** p < 0.01.")
 }
 fig <- function(h){
-  start(h,"Figure 1.  Wage estimates across samples and H-1B measures",
+  start(h,"Figure 2.  Wage estimates across samples and H-1B measures",
         "Model C with log non-H-1B average wage as the outcome. H denotes H-1B employment.")
   y <- c(197,177,137,117,97,77,57)
   pos <- function(u) 213+220*(u+.04)/.06
@@ -191,10 +191,11 @@ a5 <- function(h){
   notes(c("State-clustered standard errors appear in parentheses. Holm adjustment covers seven tests per outcome.",
           "The joint tests compare the seven slopes with one another. Individual tests compare each slope with zero."))
 }
-pages <- list(tbl,fig,a1,a2,a3,a4,a5)
-names(pages) <- c("main/table_1_models","main/figure_1_wage_sensitivity","appendix/table_A1_sample",
- "appendix/table_A2_occupations","appendix/table_A3_sensitivity","appendix/table_A4_sales","appendix/table_A5_heterogeneity")
-heights <- c(304,292,264,264,290,244,308)
+sys.source("scripts/geography_annual.R",envir=environment())
+pages <- list(geo,tbl,fig,a1,a2,a3,a4,a5,a6)
+names(pages) <- c("main/figure_1_state_maps","main/table_1_models","main/figure_2_wage_sensitivity","appendix/table_A1_sample",
+ "appendix/table_A2_occupations","appendix/table_A3_sensitivity","appendix/table_A4_sales","appendix/table_A5_heterogeneity","appendix/table_A6_annual")
+heights <- c(306,304,292,264,264,290,244,308,282)
 render <- function(path,ids,raster=FALSE){
   height <- max(heights[ids])
   if(raster) png(paste0(path,".png"),width=560*5,height=height*5,res=360,pointsize=10)
@@ -213,10 +214,10 @@ merge_pages <- function(file,ids){
     stopifnot(status==0)
   } else render(file.path(root,file),ids)
 }
-merge_pages("main_exhibits",1:2)
-merge_pages("appendix_exhibits",3:7)
-merge_pages("all_exhibits",1:7)
-files <- c("main_exhibits.pdf","appendix_exhibits.pdf","all_exhibits.pdf",
+merge_pages("main_exhibits",1:3)
+merge_pages("appendix_exhibits",4:9)
+merge_pages("all_exhibits",1:9)
+files <- c("data/figure_1_state_maps.csv","data/table_A6_annual.csv","main_exhibits.pdf","appendix_exhibits.pdf","all_exhibits.pdf",
            paste0(names(pages),".pdf"),paste0(names(pages),".png"))
 local({
   old <- setwd(root)
@@ -226,5 +227,5 @@ local({
     stopifnot(system2("zip",c("-q",temp,files))==0,file.rename(temp,"report_exhibits.zip"))
   }
 })
-message("Verified and exported seven exhibits to ",root)
+message("Verified and exported nine exhibits to ",root)
 })
